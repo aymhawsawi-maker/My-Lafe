@@ -80,7 +80,7 @@ summary:active{opacity:.75}
 #cloudStatus[data-kind="error"]{background:#fff1df;color:#90470c;border-color:#dfbb8e}
 #cloudStatus[data-kind="busy"]{background:#e6eef2}
 .cloud-account{margin-top:14px;padding:15px;border-radius:15px;background:#e8f1f3;display:grid;gap:9px}
-</style></head>
+.home-page .home{padding-top:30px}.icon{width:25px;height:25px}button{min-height:50px;font-size:16px}body{font-size:16px}input,select,textarea{font-size:16px;min-height:48px}nav button{font-size:13px;min-height:68px;padding:7px 2px}nav svg.icon{width:27px;height:27px}.icon-btn{width:50px;min-width:50px;height:50px}.icon-btn .icon{width:29px;height:29px}.tile{height:148px;min-width:130px;font-size:16px}.tile .icon-circle{width:70px;height:70px;border-radius:22px}.tile .icon-circle .icon{width:41px;height:41px}.entry-actions{flex-wrap:wrap}.entry-actions button{flex:1 1 auto}.ledger-link{margin:10px 0}.ledger-link button{width:100%}.compact-summary{margin-top:12px}.entry-click{width:100%;text-align:right;justify-content:space-between;white-space:normal;color:var(--petrol);background:transparent;padding:9px 0;border:0}.entry-click:hover{background:#e8f1f3}.entry-click small{display:block}.entry-click .money{font-size:18px;flex-shrink:0}.entry .status{white-space:normal}.report-section{margin-top:18px;padding-top:10px;border-top:1px solid #c7d9dd}.amount-form label{margin-top:8px}.home .daynum{font-size:clamp(48px,13vw,82px)}@media(max-width:360px){nav button{font-size:11px}.tile{min-width:115px}.entry-click .money{font-size:15px}}@media print{button{display:none!important}}</style></head>
 <body><section id="cloudGate" aria-label="حساب ميزانيتي">
 <h1 class="cloud-title">ميزانيتي</h1><p class="cloud-sub">إدارة مالية شخصية</p>
 <div class="cloud-card">
@@ -96,16 +96,16 @@ summary:active{opacity:.75}
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10), dayNum=d=>Math.round(Date.parse(d+'T00:00:00Z')/86400000), fromDay=n=>new Date(n*86400000).toISOString().slice(0,10), months=i=>{let d=new Date(today().slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+i);return d.toISOString().slice(0,7)}, monthLabel=m=>new Intl.DateTimeFormat('ar-SA',{calendar:'gregory',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z')), dateLabel=d=>d&&Number.isFinite(dayNum(d))?new Intl.DateTimeFormat('ar-SA',{calendar:'gregory',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z')):'—', uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
-const groups={'الدخل':['إضافة الراتب','المكافآت','الهدايا النقدية'],'المصروفات':['البنزين','مستلزمات المنزل','التاكسي','الأكل والشرب','مصروفات غير مخططة'],'الالتزامات الشهرية':['زوجتي','الفواتير','الجمعية التعاونية','صندوق الأسرة'],'المديونيات':['ديون لي','ديون عليّ'],'المخالفات':['إضافة مخالفة'],'المركبات':['التأمين','الاستمارة','الفحص الدوري','رخصة القيادة','التفويض','الصيانة'],'الإنترنت':['تاريخ انتهاء الاشتراك']};
+const groups={'الدخل':['إضافة الراتب','المكافآت','الهدايا النقدية'],'المصروفات':['البنزين','مستلزمات المنزل','التاكسي','الأكل والشرب','مصروفات غير مخططة','الصيانة'],'الالتزامات الشهرية':['زوجتي','الفواتير','الجمعية التعاونية','صندوق الأسرة'],'المديونيات':['ديون لي','ديون عليّ'],'المخالفات':['إضافة مخالفة'],'المركبات':['التأمين','الاستمارة','الفحص الدوري','رخصة القيادة','التفويض'],'الإنترنت':['تاريخ انتهاء الاشتراك']};
 const vehicleDocs=groups['المركبات'].filter(n=>n!=='الصيانة');const maintenanceTypes=['تغيير الزيت','صيانة دورية','الإطارات','البطارية','الفلاتر','الفرامل','إصلاحات'];
 const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18m0 4h-5a2 2 0 0 0 0 4h5"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18m-14 4h2m3 0h2m3 0h1"/>',chart:'<path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 21h20"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>',settings:'<path d="m10 3-.5 2.2-2 .9-2-.9-2 3.4 1.8 1.5v2.5L3.5 14l2 3.5 2-.9 2 .9.5 2.5h4l.5-2.5 2-.9 2 .9 2-3.5-1.8-1.4v-2.5l1.8-1.5-2-3.4-2 .9-2-.9L14 3z"/><circle cx="12" cy="11.5" r="3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="m3 3 18 18M10.6 5.1c.5-.1.9-.1 1.4-.1 6.5 0 10 7 10 7a15 15 0 0 1-3 3.9M6.1 6.1C3.4 8.2 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',bank:'<path d="m2 8 10-5 10 5H2zm3 3v7m5-7v7m4-7v7m5-7v7M3 21h18"/>',cash:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M5 9h1m12 6h1"/>',plus:'<path d="M12 5v14M5 12h14"/>',transfer:'<path d="M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4"/>',income:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/>',bag:'<path d="M4 8h16l1 13H3zM8 8V6a4 4 0 0 1 8 0v2"/>',fuel:'<rect x="3" y="3" width="11" height="18" rx="2"/><path d="M6 6h5v6H6zM14 13h3v5a2 2 0 0 0 4 0V9l-4-4M2 21h13"/>',basket:'<path d="M3 10h18l-2 10H5zM8 10l4-7 4 7M9 13v4m6-4v4"/>',taxi:'<path d="M3 11 6 5h12l3 6v8H3zM3 12h18M6 19v2m12-2v2M6 15h2m8 0h2M9 5V3h6v2"/>',food:'<path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18M17 3c-3 2-4 5-4 9h4m0-9v18"/>',receipt:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h5"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',users:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3m2-17a4 4 0 0 1 0 8m0 3a6 6 0 0 1 4 6"/>',coins:'<ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v5a6 3 0 0 0 12 0V6M3 11v5a6 3 0 0 0 9 2.6M16 9c3 0 5 1 5 3v5c0 2-2 3-5 3s-5-1-5-3v-2"/>',flag:'<path d="M5 21V3m0 1h11l-2 4 2 4H5"/>',car:'<path d="M3 11 6 5h12l3 6v8H3zM3 12h18M6 19v2m12-2v2M6 15h2m8 0h2"/>',wifi:'<path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-10 4a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/>',shield:'<path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zm-4 9 3 3 5-6"/>',file:'<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h8"/>',checklist:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2h6v2M7 10l2 2 3-4m1 3h4M7 16l2 2 3-4m1 3h4"/>',id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M5 16a3 3 0 0 1 6 0m3-6h4m-4 4h4"/>',wrench:'<path d="M14 6a5 5 0 0 0-6 6L3 17a2.8 2.8 0 0 0 4 4l5-5a5 5 0 0 0 6-6l-3 3-3-3 2-4Z"/>',award:'<circle cx="12" cy="8" r="5"/><path d="m8 12-2 9 6-3 6 3-2-9"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8C2 8 5 0 9 4zM12 8c10 0 7-8 3-4z"/>',back:'<path d="m9 6 6 6-6 6M15 12H3"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',attach:'<path d="m8 13 7-7a3 3 0 1 1 4 4l-9 9a5 5 0 0 1-7-7l9-9m-3 15 8-8"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',arrow:'<path d="M3 12h18m-4-4 4 4-4 4M7 8l-4 4 4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',print:'<rect x="6" y="3" width="12" height="5"/><path d="M6 18H3v-9h18v9h-3M6 14h12v7H6z"/>',volume:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>'};
 const ico=(k)=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${paths[k]||paths.file}</svg>`;
 const iconMap={'الرئيسية':'home','الإدارة المالية':'wallet','التخطيط':'calendar','التقارير':'chart','الدخل':'income','المصروفات':'bag','الالتزامات الشهرية':'calendar','المديونيات':'coins','المخالفات':'flag','المركبات':'car','الإنترنت':'wifi','إضافة الراتب':'bank','المكافآت':'award','الهدايا النقدية':'gift','البنزين':'fuel','مستلزمات المنزل':'basket','التاكسي':'taxi','الأكل والشرب':'food','مصروفات غير مخططة':'bag','زوجتي':'heart','الفواتير':'receipt','الجمعية التعاونية':'users','صندوق الأسرة':'bank','ديون لي':'income','ديون عليّ':'coins','إضافة مخالفة':'flag','التأمين':'shield','الاستمارة':'file','الفحص الدوري':'checklist','رخصة القيادة':'id','التفويض':'file','الصيانة':'wrench','تاريخ انتهاء الاشتراك':'wifi'};
-let data={bank:0,cash:0,records:[],plans:[],debts:[],docs:[],settings:{sound:true,alerts:true,pressFeedbackV1:true},readAlerts:{}};let storageOK=true;
+let data={bank:0,cash:0,records:[],plans:[],debts:[],docs:[],settings:{sound:true,alerts:true,pressFeedbackV1:true,privacy:true},readAlerts:{}};let storageOK=true;
 let tab='الرئيسية',show=false,group='',item='',stage='',reportMonth=months(0),planMonth=months(0),planEditIndex=-1,debtIndex=-1,renewIndex=-1,toastTimer,dbPromise=null,formSaving=false;let lastDay=today();
 // Keep pre-existing records intact; old work and oil categories are included in the relevant totals.
 const displayCategory=n=>n==='العمل'?'مصروفات غير مخططة':n==='تغيير الزيت'?'الصيانة':n;
-const publicMoney=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س';const fmt=n=>show?publicMoney(n):'••••••';const sum=(t,n,m)=>data.records.filter(r=>r.type===t&&(!n||displayCategory(r.name)===n)&&(!m||r.date.startsWith(m))).reduce((a,r)=>a+r.n,0);
+const publicMoney=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س';const fmt=n=>(show||!data.settings.privacy)?publicMoney(n):'••••••';const sum=(t,n,m)=>data.records.filter(r=>r.type===t&&(!n||displayCategory(r.name)===n)&&(!m||r.date.startsWith(m))).reduce((a,r)=>a+r.n,0);
 function persist(){return scheduleCloudSave()}
 function toast(s){$('toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3500)}
 let audioCtx;
@@ -144,13 +144,13 @@ function dateStatus(d){let days=dayNum(d)-dayNum(today());return !Number.isFinit
 function isActiveDoc(d){return !d.archived&&(vehicleDocs.includes(d.name)||d.name==='تاريخ انتهاء الاشتراك')&&Number.isFinite(dayNum(d.date))}
 function alerts(){if(!data.settings.alerts)return [];let t=dayNum(today()),out=[];for(const d of data.docs.filter(isActiveDoc)){let start=Math.max(dayNum(d.date)-30,Number.isFinite(dayNum(d.createdAt))?dayNum(d.createdAt):-Infinity);let end=Math.floor((t-start)/5);if(end<0)continue;for(let i=0;i<=Math.min(end,730);i++){let day=start+i*5,key=d.id+'|'+d.date+'|'+day;out.push({d,key,day,read:!!data.readAlerts[key]})}}return out.sort((a,b)=>b.day-a.day)}
 function header(){let count=alerts().filter(a=>!a.read).length;$('tools').innerHTML=iconButton('bell',"openSpecial('التنبيهات')",'التنبيهات',count?`<span class="bell-count">${count>99?'99+':count}</span>`:'')+iconButton('settings',"openSpecial('الإعدادات')",'الإعدادات');$('nav').innerHTML=['الرئيسية','الإدارة المالية','التخطيط','التقارير'].map(t=>`<button type="button" class="${tab===t?'active':''}" aria-current="${tab===t?'page':'false'}" onclick="change('${t}')">${ico(iconMap[t])}${t}</button>`).join('')}
-function change(t){tab=t;show=false;render();window.scrollTo(0,0)}
-function toggleMoney(){show=!show;render();if($('modal').open)draw()}
+function change(t){tab=t;show=!data.settings.privacy;render();window.scrollTo(0,0)}
+function toggleMoney(){if(!data.settings.privacy)return;show=!show;render();if($('modal').open)draw()}
 function render(){document.body.classList.toggle('home-page',tab==='الرئيسية');let oldStrip=$('view').querySelector('.strip'),x=oldStrip?.scrollLeft||0;header();let v='';
 if(tab==='الرئيسية'){let phrases=['كل يوم فرصة لبداية أجمل.','خطوات صغيرة تصنع فرقاً كبيراً.','بعض التنظيم يجعل الحياة أجمل.','تأمّل ما أنجزت، وامضِ بخطوة جديدة.','اجعل يومك أفضل من الأمس.','الهدوء قوة، والوضوح راحة.','لكل يوم بداية جديدة.','ما تزرعه اليوم يثمر غداً.','أجمل ما في الحياة تفاصيلها الصغيرة.','استمتع بالطريق، ولا تستعجل الوصول.','القليل المستمر أجمل من الكثير المنقطع.','ابدأ بما تستطيع، واترك الباقي للغد.','كن ممتناً للنعم الصغيرة.','أعطِ كل شيء وقته، ونفسك حقها.'];v=`<div class="home"><div class="hero-art" aria-hidden="true"></div><div class="home-brand"><h1 class="hero-logo" aria-label="ميزانيتي">ميزانيتي</h1><div class="ornament" aria-hidden="true"></div></div><div class="home-date" aria-label="${new Intl.DateTimeFormat('ar-SA',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Riyadh'}).format(new Date())}"><div class="date-info"><div class="weekday">${ico('calendar')}${new Intl.DateTimeFormat('ar-SA',{weekday:'long',timeZone:'Asia/Riyadh'}).format(new Date())}</div><div class="monthyear">${monthLabel(months(0))}</div></div><span class="daynum">${new Intl.NumberFormat('ar-SA').format(Number(today().slice(8)))}</span></div><blockquote class="daily-quote"><p class="quote">${phrases[dayNum(today())%phrases.length]}</p><div class="quote-sign" aria-hidden="true"></div></blockquote></div>`}
-if(tab==='الإدارة المالية')v=`<div class="card balance"><div class="row heading"><span>إجمالي الرصيد المتاح</span>${iconButton(show?'eye':'eyeoff','toggleMoney()',show?'إخفاء المبالغ':'إظهار المبالغ')}</div><div class="money big-money">${fmt(data.bank+data.cash)}</div><div class="wallets">${['bank','cash'].map((k,i)=>`<div class="wallet">${ico(i?'cash':'bank')}<div class="wallet-label">${i?'المحفظة النقدية':'الحساب البنكي'}</div><div class="money">${fmt(data[k])}</div>${btn('إضافة رصيد',`direct('${i?'رصيد نقدي':'رصيد بنكي'}')`,'','plus')}</div>`).join('')}</div></div><div class="transfers">${btn('سحب كاش',"direct('سحب كاش')",'secondary','transfer')}${btn('إيداع بنكي',"direct('إيداع بنكي')",'secondary','bank')}</div><div class="section-heading"><h2>الأقسام</h2><small>${ico('arrow')} اسحب للتنقل</small></div>${tiles(Object.keys(groups),'openGroup')}<div class="summary"><div><span class="label">${ico('income')} الدخل الشهري</span><div class="money">${fmt(sum('دخل',null,months(0)))}</div></div><div><span class="label">${ico('bag')} المصروفات الشهرية</span><div class="money">${fmt(sum('مصروف',null,months(0)))}</div></div></div>`;
-if(tab==='التخطيط')v=`<h2 class="section-title">التخطيط الشهري</h2><div class="planning">${[0,1].map(i=>`<button onclick="openPlan(${i})">${ico('calendar')}<strong>${i?'الشهر القادم':'الشهر الحالي'}</strong><small>${monthLabel(months(i))}</small><span class="money">${publicMoney(data.plans.filter(p=>p.date.startsWith(months(i))).reduce((a,p)=>a+p.n,0))}</span></button>`).join('')}</div>`;
-if(tab==='التقارير'){let cats=groups['المصروفات'],monthly=['زوجتي','الجمعية التعاونية','صندوق الأسرة'].reduce((a,n)=>a+sum('مصروف',n,reportMonth),0),rows=[...cats.map(n=>[n,sum('مصروف',n,reportMonth)]),['الفواتير',sum('مصروف','الفواتير',reportMonth)],['المستلزمات الشهرية',monthly],['المخالفات',sum('مصروف','إضافة مخالفة',reportMonth)],['الصيانة',sum('مصروف','الصيانة',reportMonth)],['تجديد وثائق المركبات',vehicleDocs.reduce((a,n)=>a+sum('مصروف',n,reportMonth),0)],['الإنترنت',sum('مصروف','تاريخ انتهاء الاشتراك',reportMonth)]];let used=new Set([...cats,...groups['الالتزامات الشهرية'],'إضافة مخالفة','الصيانة',...vehicleDocs,'تاريخ انتهاء الاشتراك']);for(let n of new Set(data.records.filter(r=>r.type==='مصروف'&&r.date.startsWith(reportMonth)).map(r=>displayCategory(r.name))))if(!used.has(n))rows.push([n,sum('مصروف',n,reportMonth)]);let total=sum('مصروف',null,reportMonth),pos=0,cols=['#164750','#3f7785','#6896a1','#a4bdc4','#52717c','#99aab2','#d0dfe4','#7995a2','#365966','#b4c8d0'];let stops=rows.filter(r=>r[1]>0).map((r,i)=>{let start=pos;pos+=r[1]/total*100;return `${cols[i%cols.length]} ${start}% ${pos}%`});if(stops.length===1)stops.push(stops[0]);v=`<div class="report-controls noPrint"><input aria-label="شهر التقرير" type="month" value="${esc(reportMonth)}" onchange="reportMonth=this.value;render()">${iconButton(show?'eye':'eyeoff','toggleMoney()',show?'إخفاء المبالغ':'إظهار المبالغ')}${btn('PDF','printReport()','','print')}</div><div id="report"><h1>ميزانيتي</h1><h2>التقرير المالي الشهري</h2><div class="report-meta">${monthLabel(reportMonth)}</div><div class="line">إجمالي الدخل<b>${fmt(sum('دخل',null,reportMonth))}</b></div><div class="line">إجمالي المصروفات<b>${fmt(total)}</b></div>${show&&total>0?`<div class="chart" aria-label="توزيع المصروفات" style="background:conic-gradient(${stops.join(',')})"></div>`:''}${rows.map(r=>`<div class="line"><span>${esc(r[0])}</span><b>${fmt(r[1])}</b></div>`).join('')}<div class="line">صافي دخل ومصروفات الشهر<b>${fmt(sum('دخل',null,reportMonth)-total)}</b></div><div class="line">الرصيد المتاح حالياً<b>${fmt(data.bank+data.cash)}</b></div><p class="muted" style="margin-top:12px">التحويلات والأرصدة الافتتاحية لا تعد دخلاً أو مصروفاً.</p></div>`}
+if(tab==='الإدارة المالية')v=`<div class="card balance"><div class="row heading"><span>إجمالي الرصيد المتاح</span>${eyeButton()}</div><div class="money big-money">${fmt(data.bank+data.cash)}</div><div class="wallets">${['bank','cash'].map((k,i)=>`<div class="wallet">${ico(i?'cash':'bank')}<div class="wallet-label">${i?'المحفظة النقدية':'الحساب البنكي'}</div><div class="money">${fmt(data[k])}</div>${btn('إضافة رصيد',`direct('${i?'رصيد نقدي':'رصيد بنكي'}')`,'','plus')}</div>`).join('')}</div></div><div class="transfers">${btn('سحب كاش',"direct('سحب كاش')",'secondary','transfer')}${btn('إيداع بنكي',"direct('إيداع بنكي')",'secondary','bank')}</div><div class="ledger-link">${btn('سجل الحركات وتصحيح الرصيد',"openLedger()",'secondary','receipt')}</div><div class="section-heading"><h2>الأقسام</h2><small>${ico('arrow')} اسحب للتنقل</small></div>${tiles(Object.keys(groups),'openGroup')}<div class="summary"><div><span class="label">${ico('income')} الدخل الشهري</span><div class="money">${fmt(sum('دخل',null,months(0)))}</div></div><div><span class="label">${ico('bag')} المصروفات الشهرية</span><div class="money">${fmt(dailyTotal(months(0),true))}</div></div></div><div class="card compact-summary"><div class="line"><span>مصروفات اليوم (تُعتمد بعد منتصف الليل)</span><b>${fmt(dailyToday())}</b></div><div class="line"><span>التزامات غير مسددة (دون الديون)</span><b>${fmt(openObligations())}</b></div></div>`;
+if(tab==='التخطيط')v=`<div class="row"><h2 class="section-title">التخطيط الشهري</h2>${eyeButton()}</div><div class="planning">${[0,1].map(i=>`<button onclick="openPlan(${i})">${ico('calendar')}<strong>${i?'الشهر القادم':'الشهر الحالي'}</strong><small>${monthLabel(months(i))}</small><span class="money">${fmt(data.plans.filter(p=>p.date.startsWith(months(i))).reduce((a,p)=>a+p.n,0))}</span></button>`).join('')}</div>`;
+if(tab==='التقارير')v=budgetReport();
 $('view').innerHTML=v;let ns=$('view').querySelector('.strip');if(ns)ns.scrollLeft=x;if(!storageOK)$('view').insertAdjacentHTML('beforeend','<p class="note">تعذر تأكيد الاتصال بقاعدة البيانات. أعد الاتصال قبل تسجيل عملية جديدة.</p>');}
 function printReport(){const was=show;show=true;render();window.addEventListener('afterprint',()=>{show=was;render()},{once:true});requestAnimationFrame(()=>window.print())}
 function openGroup(i){group=Object.keys(groups)[i];item='';stage='groups';draw()}
@@ -167,17 +167,17 @@ function doc(){return group==='المركبات'&&vehicleDocs.includes(item)||gr
 function add(){stage='form';renewIndex=-1;if(group==='التخطيط')planEditIndex=-1;draw()}
 function renewal(i){let d=data.docs[i];if(!d||d.archived)return;renewIndex=i;group=d.name==='تاريخ انتهاء الاشتراك'?'الإنترنت':'المركبات';item=d.name;stage='renew';draw()}
 function methodSelect(){return `<label for="method">طريقة الدفع أو الاستلام</label><select id="method"><option value="bank">بنكي / شبكة</option><option value="cash">نقدي / كاش</option></select>`}
-function expiryForm(){let old=stage==='renew'?data.docs[renewIndex]:null;return `<form onsubmit="submitEntry(event)"><label for="name">${group==='المركبات'?'اسم المركبة أو وصفها':'شركة الإنترنت'}</label><input id="name" required maxlength="100" value="${esc(old?.note||'')}" placeholder="${group==='المركبات'?'مثلاً: يارس':'اسم شركة الاشتراك'}"><label for="date">${stage==='renew'?'تاريخ الانتهاء الجديد':'تاريخ الانتهاء'}</label><input id="date" type="date" required ${stage==='renew'?`min="${today()}"`:`value="${today()}"`}><label for="attachment">مرفق اختياري (PDF أو صورة)</label><input id="attachment" type="file" accept="application/pdf,image/*"><small>حتى 15 MB لكل ملف؛ يُحفظ في حسابك الخاص.</small>${stage==='renew'?`<label for="amount">تكلفة التجديد المدفوعة (اختياري)</label><input id="amount" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal">${methodSelect()}`:''}<label for="note">ملاحظات اختيارية</label><input id="note" maxlength="250" value="" placeholder="تفاصيل إضافية"><p id="err" class="err" role="alert"></p><button type="submit" class="primary">${ico('check')} ${stage==='renew'?'حفظ التجديد':'حفظ البيانات'}</button></form>`}
+function expiryForm(){let old=stage==='renew'?data.docs[renewIndex]:null;return `<form onsubmit="submitEntry(event)"><label for="name">${group==='المركبات'?'اسم المركبة أو وصفها':'شركة الإنترنت'}</label><input id="name" required maxlength="100" value="${esc(old?.note||'')}" placeholder="${group==='المركبات'?'مثلاً: يارس':'اسم شركة الاشتراك'}"><label for="date">${stage==='renew'?'تاريخ الانتهاء الجديد':'تاريخ الانتهاء'}</label><input id="date" type="date" required ${stage==='renew'?`min="${today()}"`:`value="${today()}"`}><label for="attachment">مرفق اختياري (PDF أو صورة)</label><input id="attachment" type="file" accept="application/pdf,image/*"><small>حتى 15 MB لكل ملف؛ يُحفظ في حسابك الخاص.</small>${stage==='renew'?`<label for="amount">تكلفة التجديد المدفوعة (اتركها صفرًا إذا سجلت الدفع سابقًا)</label><input id="amount" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal">${methodSelect()}`:''}<label for="note">ملاحظات اختيارية</label><input id="note" maxlength="250" value="" placeholder="تفاصيل إضافية"><p id="err" class="err" role="alert"></p><button type="submit" class="primary">${ico('check')} ${stage==='renew'?'حفظ التجديد':'حفظ البيانات'}</button></form>`}
 function draw(){let h=`<div class="dialog-head">${iconButton('back','back()','رجوع')}<h2 id="dialogTitle">${esc(group==='التخطيط'&&stage==='form'?(planEditIndex>=0?'تعديل المشتريات':'إضافة مشتريات'):stage==='planDelete'?'حذف المشتريات':stage==='renew'?'تجديد '+item:item||group)}</h2>${iconButton('close','closeDialog()','إغلاق')}</div>`;
 if(stage==='groups')h+=tiles(groups[group],'choose')+'<p class="muted" style="text-align:center">اسحب يميناً ويساراً</p>';
 else if(stage==='special'&&group==='التنبيهات'){let list=alerts(),by=new Map();for(let a of list){if(!by.has(a.d.id))by.set(a.d.id,[]);by.get(a.d.id).push(a)}h+=list.length?`<div class="row"><small>${list.filter(a=>!a.read).length} غير مقروء</small>${btn('قراءة الكل','markAll()','secondary','check')}</div>`:'<p class="empty">لا توجد تنبيهات نشطة</p>';for(let aa of by.values()){let d=aa[0].d,idx=data.docs.indexOf(d),[status,cls]=dateStatus(d.date);h+=`<div class="entry ${aa.some(a=>!a.read)?'alert-unread':''}"><div class="row"><strong>${esc(d.name)} · ${esc(d.note)}</strong><span class="status ${cls}">${esc(status)}</span></div><small>تاريخ الانتهاء: ${dateLabel(d.date)}</small>${aa.map(a=>`<div class="line"><span>${dateLabel(fromDay(a.day))} · ${a.day<dayNum(d.date)?'تذكير قبل الانتهاء':a.day===dayNum(d.date)?'موعد الانتهاء':'تذكير بعد الانتهاء'}</span><span class="muted">${a.read?'مقروء':'جديد'}</span></div>`).join('')}<div class="entry-actions">${btn('تم التجديد',`renewal(${idx})`,'','check')}${btn('تمت القراءة',`markDoc(${idx})`,'secondary')}</div></div>`}h+='<p class="note">تظهر التذكيرات هنا قبل 30 يوماً من الانتهاء، ثم كل 5 أيام حتى التجديد. يتم تحديثها عند فتح الموقع؛ لا توجد إشعارات خارج المتصفح.</p>'}
-else if(stage==='special'&&group==='الإعدادات'){h+=`<div class="line"><span>${ico('volume')} أصوات الأزرار والحفظ</span><button class="toggle ${data.settings.sound?'on':''}" role="switch" aria-checked="${data.settings.sound}" aria-label="أصوات الأزرار" onclick="toggleSetting('sound')"><i></i></button></div><div class="line"><span>${ico('bell')} تنبيهات انتهاء الوثائق</span><button class="toggle ${data.settings.alerts?'on':''}" role="switch" aria-checked="${data.settings.alerts}" aria-label="تنبيهات انتهاء الوثائق" onclick="toggleSetting('alerts')"><i></i></button></div><div class="line"><span>${ico('eyeoff')} إخفاء المبالغ عند فتح الصفحات</span><span class="status ok">مفعّل</span></div><div class="cloud-account"><strong>الحساب والمزامنة</strong><small>البيانات والمرفقات في حسابك السحابي الخاص.</small>${btn('تحديث البيانات','refreshCloud(true)','secondary','check')}${btn('تسجيل الخروج','cloudSignOut()','secondary')}</div>`}
+else if(stage==='special'&&group==='الإعدادات'){h+=`<div class="line"><span>${ico('volume')} أصوات الأزرار والحفظ</span><button class="toggle ${data.settings.sound?'on':''}" role="switch" aria-checked="${data.settings.sound}" aria-label="أصوات الأزرار" onclick="toggleSetting('sound')"><i></i></button></div><div class="line"><span>${ico('bell')} تنبيهات انتهاء الوثائق</span><button class="toggle ${data.settings.alerts?'on':''}" role="switch" aria-checked="${data.settings.alerts}" aria-label="تنبيهات انتهاء الوثائق" onclick="toggleSetting('alerts')"><i></i></button></div><div class="line"><span>${ico('eyeoff')} إخفاء المبالغ عند فتح الصفحات</span><button class="toggle ${data.settings.privacy?'on':''}" role="switch" aria-checked="${data.settings.privacy}" aria-label="إخفاء المبالغ" onclick="togglePrivacy()"><i></i></button></div><div class="cloud-account"><strong>الحساب والمزامنة</strong><small>البيانات والمرفقات في حسابك السحابي الخاص.</small>${btn('تحديث البيانات','refreshCloud(true)','secondary','check')}${btn('تسجيل الخروج','cloudSignOut()','secondary')}</div>`}
 else if(stage==='detail'){
- if(group==='التخطيط'){let plans=data.plans.filter(p=>p.date.startsWith(planMonth));h+=`<div class="detail-total plan-total"><small>${monthLabel(planMonth)}</small><div class="money">${publicMoney(plans.reduce((a,p)=>a+p.n,0))}</div></div>${btn('إضافة مشتريات','add()','primary','plus')}`+plans.map(p=>`<button type="button" class="plan-entry" onclick="openPlanEntry(${data.plans.indexOf(p)})" aria-label="تعديل ${esc(p.name)}"><span class="plan-meta"><strong>${esc(p.name)}</strong><small>${dateLabel(p.date)}</small></span><span class="plan-amount">${publicMoney(p.n)}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></span></button>`).join('');if(!plans.length)h+='<p class="empty">لم تُضف مشتريات لهذا الشهر.</p>'}
+ if(group==='التخطيط'){let plans=data.plans.filter(p=>p.date.startsWith(planMonth));h+=`<div class="detail-total plan-total"><small>${monthLabel(planMonth)}</small><div class="money">${fmt(plans.reduce((a,p)=>a+p.n,0))}</div></div>${btn('إضافة مشتريات','add()','primary','plus')}`+plans.map(p=>`<button type="button" class="plan-entry" onclick="openPlanEntry(${data.plans.indexOf(p)})" aria-label="تعديل ${esc(p.name)}"><span class="plan-meta"><strong>${esc(p.name)}</strong><small>${dateLabel(p.date)}</small></span><span class="plan-amount">${fmt(p.n)}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></span></button>`).join('');if(!plans.length)h+='<p class="empty">لم تُضف مشتريات لهذا الشهر.</p>'}
  else if(group==='المديونيات'){let list=data.debts.filter(d=>d.kind===item);h+=`<div class="detail-total"><small>المبلغ المتبقي</small><div class="money">${fmt(list.reduce((a,d)=>a+d.left,0))}</div></div>${btn('إضافة دين','add()','primary','plus')}`+list.map(d=>`<div class="entry"><div class="row"><strong>${esc(d.name)}</strong><b>${fmt(d.left)}</b></div>${d.left?`<div class="entry-actions">${btn('تسجيل دفعة',`debtIndex=${data.debts.indexOf(d)};stage='settle';draw()`,'secondary','check')}</div>`:'<small class="status ok">مسدد</small>'}</div>`).join('');if(!list.length)h+='<p class="empty">لا توجد ديون مسجلة.</p>'}
  else if(doc()){let list=data.docs.filter(d=>d.name===item&&!d.archived);h+=btn('إضافة بيانات','add()','primary','plus');for(let d of list){let [status,cls]=dateStatus(d.date),idx=data.docs.indexOf(d);h+=`<div class="entry"><div class="row"><strong>${esc(d.note)}</strong><span class="status ${cls}">${esc(status)}</span></div><div class="line"><span>تاريخ الانتهاء</span><b>${dateLabel(d.date)}</b></div>${d.details?`<small>${esc(d.details)}</small>`:''}${d.attachment?`<div class="line file-link">${ico('attach')} <span>${esc(d.attachment.name)}</span></div>`:''}<div class="entry-actions">${d.attachment?btn('عرض المرفق',`viewAttachment(${idx})`,'secondary','attach')+btn('تنزيل',`downloadAttachment(${idx})`,'secondary','download'):''}${btn('تم التجديد',`renewal(${idx})`,'','check')}</div></div>`}let history=data.docs.filter(d=>d.name===item&&d.archived);if(history.length)h+=`<details class="entry doc-archive"><summary>سجل التجديدات (${history.length})</summary>${history.map(d=>`<div class="line"><span>${esc(d.note)} · ${dateLabel(d.date)}</span>${d.attachment?btn('المرفق',`downloadAttachment(${data.docs.indexOf(d)})`,'secondary','download'):''}</div>`).join('')}</details>`;if(!list.length)h+='<p class="empty">لا توجد بيانات مسجلة.</p>'}
  else{let list=data.records.filter(r=>displayCategory(r.name)===item);h+=`<div class="detail-total"><small>إجمالي الشهر الحالي</small><div class="money">${fmt(sum(group==='الدخل'?'دخل':'مصروف',item,months(0)))}</div></div>${btn(item==='الصيانة'?'إضافة صيانة':'إضافة مبلغ','add()','primary','plus')}`+list.slice().reverse().map(r=>`<div class="entry"><div class="row"><strong>${esc(r.subtype||(r.name==='تغيير الزيت'?'تغيير الزيت':item))}</strong><b>${fmt(r.n)}</b></div><small>${dateLabel(r.date)} · ${r.k==='cash'?'نقدي':'بنكي'}${r.note?' · '+esc(r.note):''}</small></div>`).join('');if(!list.length)h+='<p class="empty">لا توجد عمليات مسجلة.</p>'}
-}else if(group==='التخطيط'&&stage==='planDelete'){let p=data.plans[planEditIndex];h+=`<div class="entry"><strong>${esc(p?.name)}</strong><div class="money">${publicMoney(p?.n||0)}</div></div><p style="margin:14px 0">هل تريد حذف هذا البند من التخطيط؟</p><div class="detail-actions">${btn('إلغاء','back()','secondary')}${btn('تأكيد الحذف','deletePlanEntry()','','check')}</div>`}
+}else if(group==='التخطيط'&&stage==='planDelete'){let p=data.plans[planEditIndex];h+=`<div class="entry"><strong>${esc(p?.name)}</strong><div class="money">${fmt(p?.n||0)}</div></div><p style="margin:14px 0">هل تريد حذف هذا البند من التخطيط؟</p><div class="detail-actions">${btn('إلغاء','back()','secondary')}${btn('تأكيد الحذف','deletePlanEntry()','','check')}</div>`}
 else if(group==='التخطيط'){let p=planEditIndex>=0?data.plans[planEditIndex]:null,limit=fromDay(dayNum(monthsDiffNext(planMonth)+'-01')-1);h+=`<form class="plan-form" onsubmit="submitEntry(event)"><label for="name">الاسم</label><input id="name" required maxlength="100" value="${esc(p?.name||'')}"><label for="amount">المبلغ بالريال السعودي</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00" inputmode="decimal" value="${p?(p.n/100).toFixed(2):''}"><label for="date">التاريخ</label><input id="date" type="date" required value="${esc(p?.date||planMonth+'-01')}" min="${planMonth}-01" max="${limit}"><label for="note">ملاحظات اختيارية</label><input id="note" maxlength="250" value="${esc(p?.note||'')}"><p id="err" class="err" role="alert"></p><button type="submit" class="primary">${ico('check')} ${p?'حفظ التعديلات':'حفظ المشتريات'}</button>${p?btn('حذف البند','confirmPlanDelete()','primary delete','close'):''}</form>`}
 else if(doc()){h+=expiryForm()}
 else{let p=group==='التخطيط',debt=group==='المديونيات',maintenance=item==='الصيانة';h+=`<form onsubmit="submitEntry(event)">${p||debt&&stage!=='settle'?'<label for="name">'+(p?'اسم المشتريات':'اسم الشخص')+'</label><input id="name" required maxlength="100">':''}${maintenance?`<label for="subtype">نوع الصيانة</label><select id="subtype">${maintenanceTypes.map(m=>`<option>${m}</option>`).join('')}</select>`:''}<label for="amount">المبلغ بالريال السعودي</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00" inputmode="decimal">${groups[group]?methodSelect():''}<label for="date">تاريخ العملية</label><input id="date" type="date" required value="${p?planMonth+'-01':today()}" ${p?`min="${planMonth}-01" max="${fromDay(dayNum(monthsDiffNext(planMonth)+'-01')-1)}"`:''}><label for="note">ملاحظات اختيارية</label><input id="note" maxlength="250" placeholder="${maintenance?'اسم المركبة وتفاصيل الصيانة':'وصف العملية'}"><p id="err" class="err" role="alert"></p><button type="submit" class="primary">${ico('check')} حفظ العملية</button></form>`}
@@ -193,10 +193,10 @@ async function retrieveFile(id){return getCloudFile(id)}
 async function downloadAttachment(i){try{let d=data.docs[i],f=await retrieveFile(d.attachment.id);if(!f)throw Error();let url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=d.attachment.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch{toast('المرفق غير متاح في هذا المتصفح')}}
 async function viewAttachment(i){let win=window.open('','_blank');try{let d=data.docs[i],f=await retrieveFile(d.attachment.id);if(!f)throw Error();let url=URL.createObjectURL(f);if(win){win.location.replace(url);setTimeout(()=>URL.revokeObjectURL(url),600000)}else {URL.revokeObjectURL(url);downloadAttachment(i)}}catch{if(win)win.close();toast('تعذر عرض المرفق')}}
 async function submitEntry(e){e.preventDefault();if(formSaving)return;const err=s=>{$('err').textContent=s};let n=Math.round(Number($('amount')?.value||0)*100),date=$('date').value,note=$('note').value.trim(),name=$('name')?.value.trim()||'',k=$('method')?.value||'bank',b=data.bank,c=data.cash,type='رصيد افتتاحي',delta=0;
-if(doc()){if(!name||!Number.isFinite(dayNum(date)))return err('أدخل الاسم وتاريخ الانتهاء');let old=stage==='renew'?data.docs[renewIndex]:null;if(old&&(old.archived||dayNum(date)<=dayNum(old.date)))return err('تاريخ التجديد يجب أن يكون بعد تاريخ الانتهاء السابق');if(!Number.isSafeInteger(n)||n<0)return err('المبلغ غير صحيح');if(old&&n>(k==='bank'?b:c))return err('الرصيد غير كافٍ في الحساب المحدد');let f=$('attachment').files[0];if(f&&(f.size>15*1024*1024||!(f.type==='application/pdf'||(/^image\/(jpeg|png|webp|heic|heif|gif|bmp|tiff|avif)$/i.test(f.type))||(!f.type&&/\.(pdf|jpe?g|png|webp|heic|heif|gif|bmp|tiff?|avif)$/i.test(f.name)))))return err('اختر ملف PDF أو صورة لا تتجاوز 15 MB');let id=uid(),att=null;formSaving=true;$('inside').querySelector('button[type=submit]').disabled=true;try{if(f){let attachId=uid();await storeFile(f,attachId);att={id:attachId,name:f.name,type:f.type}}if(old){old.archived=true;old.renewedAt=today();if(n>0){if(k==='bank')data.bank-=n;else data.cash-=n;data.records.push({name:item,n,date:today(),note:'تجديد '+name,type:'مصروف',k})}}data.docs.push({id,name:item,note:name,date,createdAt:today(),details:note,attachment:att});saved();render();stage='detail';draw()}catch{err('تعذر حفظ المرفق. جرّب ملفاً أصغر أو متصفحاً آخر.');$('inside').querySelector('button[type=submit]').disabled=false}finally{formSaving=false}return}
+if(doc()){if(!name||!Number.isFinite(dayNum(date)))return err('أدخل الاسم وتاريخ الانتهاء');let old=stage==='renew'?data.docs[renewIndex]:null;if(old&&(old.archived||dayNum(date)<=dayNum(old.date)))return err('تاريخ التجديد يجب أن يكون بعد تاريخ الانتهاء السابق');if(!Number.isSafeInteger(n)||n<0)return err('المبلغ غير صحيح');if(old&&n>(k==='bank'?b:c))return err('الرصيد غير كافٍ في الحساب المحدد');let f=$('attachment').files[0];if(f&&(f.size>15*1024*1024||!(f.type==='application/pdf'||(/^image\/(jpeg|png|webp|heic|heif|gif|bmp|tiff|avif)$/i.test(f.type))||(!f.type&&/\.(pdf|jpe?g|png|webp|heic|heif|gif|bmp|tiff?|avif)$/i.test(f.name)))))return err('اختر ملف PDF أو صورة لا تتجاوز 15 MB');let id=uid(),att=null;formSaving=true;$('inside').querySelector('button[type=submit]').disabled=true;try{if(f){let attachId=uid();await storeFile(f,attachId);att={id:attachId,name:f.name,type:f.type}}if(old){old.archived=true;old.renewedAt=today();if(n>0){if(k==='bank')data.bank-=n;else data.cash-=n;data.records.push({id:uid(),name:item,n,date:today(),note:'تجديد '+name,type:'مصروف',k})}}data.docs.push({id,name:item,note:name,date,createdAt:today(),details:note,attachment:att});saved();render();stage='detail';draw()}catch{err('تعذر حفظ المرفق. جرّب ملفاً أصغر أو متصفحاً آخر.');$('inside').querySelector('button[type=submit]').disabled=false}finally{formSaving=false}return}
 if(!Number.isSafeInteger(n)||n<=0)return err('أدخل مبلغاً صحيحاً');if(!Number.isFinite(dayNum(date)))return err('أدخل تاريخاً صحيحاً');if(group==='التخطيط'){if(!name)return err('أدخل اسم المشتريات');if(!Number.isFinite(dayNum(date))||!date.startsWith(planMonth))return err('اختر تاريخاً داخل الشهر المحدد');if(planEditIndex>=0){if(!data.plans[planEditIndex])return err('هذا البند غير موجود');Object.assign(data.plans[planEditIndex],{name,n,date,note})}else data.plans.push({name,n,date,note});planEditIndex=-1;saved();render();stage='detail';draw();return}
 if(group==='رصيد بنكي')b+=n;else if(group==='رصيد نقدي')c+=n;else if(group==='سحب كاش'){b-=n;c+=n;type='تحويل'}else if(group==='إيداع بنكي'){c-=n;b+=n;type='تحويل'}else{if(group==='المديونيات'){type='دين';if(stage==='settle'&&n>data.debts[debtIndex].left)return err('المبلغ أكبر من الدين المتبقي');if(stage!=='settle'&&!name)return err('أدخل اسم الشخص');delta=(item==='ديون لي'?-n:n)*(stage==='settle'?-1:1)}else{type=group==='الدخل'?'دخل':'مصروف';delta=type==='دخل'?n:-n}if(k==='bank')b+=delta;else c+=delta}
-if(b<0||c<0)return err('الرصيد غير كافٍ في الحساب المحدد');if(!Number.isSafeInteger(b)||!Number.isSafeInteger(c))return err('المبلغ أكبر من الحد المسموح');data.bank=b;data.cash=c;if(group==='المديونيات'){if(stage==='settle')data.debts[debtIndex].left-=n;else data.debts.push({kind:item,name,left:n,original:n,date})}data.records.push({name:item||group,n,date,note,type,k,subtype:$('subtype')?.value||''});saved();render();if(item){stage='detail';draw()}else $('modal').close()}
+if(b<0||c<0)return err('الرصيد غير كافٍ في الحساب المحدد');if(!Number.isSafeInteger(b)||!Number.isSafeInteger(c))return err('المبلغ أكبر من الحد المسموح');data.bank=b;data.cash=c;if(group==='المديونيات'){if(stage==='settle')data.debts[debtIndex].left-=n;else data.debts.push({kind:item,name,left:n,original:n,date})}data.records.push({id:uid(),name:item||group,n,date,note,type,k,subtype:$('subtype')?.value||''});saved();render();if(item){stage='detail';draw()}else $('modal').close()}
 // Update reminders and the date without requiring a reload; the site does not send background push notifications.
 setInterval(()=>{if(gateMode!=='app')return;header();if(today()!==lastDay){lastDay=today();render();if($('modal').open&&stage==='special'&&group==='التنبيهات')draw()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gateMode==='app'){header();if(today()!==lastDay){lastDay=today();render()}}});
@@ -209,7 +209,7 @@ let cloud=null, activeUser=null, cloudRevision=0, committedState=null;
 let syncBusy=false, cloudBlocked=false, cloudGeneration=0, refreshing=false;
 let legacySnapshot=null, gateMode='login';
 const copyState=x=>JSON.parse(JSON.stringify(x));
-function emptyState(){return {bank:0,cash:0,records:[],plans:[],debts:[],docs:[],settings:{sound:true,alerts:true,pressFeedbackV1:true},readAlerts:{}}}
+function emptyState(){return {bank:0,cash:0,records:[],plans:[],debts:[],docs:[],settings:{sound:true,alerts:true,pressFeedbackV1:true,privacy:true},readAlerts:{}}}
 function stateValid(s){
   if(!s||typeof s!=='object'||!Number.isSafeInteger(s.bank)||s.bank<0||!Number.isSafeInteger(s.cash)||s.cash<0||!Number.isSafeInteger(s.bank+s.cash))return false;
   if(!['records','plans','debts','docs'].every(k=>Array.isArray(s[k])&&s[k].every(x=>x&&typeof x==='object')))return false;
@@ -220,7 +220,7 @@ function stateValid(s){
   return !!s.settings&&typeof s.settings==='object'&&!!s.readAlerts&&typeof s.readAlerts==='object';
 }
 function normalizeState(s){
-  const t=copyState(s);t.settings={...emptyState().settings,...t.settings};
+  const t=copyState(s);t.settings={...emptyState().settings,...t.settings};normalizeFinance(t);
   for(const d of t.docs)if(!d.id)d.id=uid();
   return t;
 }
@@ -238,7 +238,7 @@ function gate(mode,msg=''){
 }
 function showCloudApp(){
   $('cloudGate').hidden=true;$('budgetApp').hidden=false;
-  tab='الرئيسية';show=false;render();
+  tab='الرئيسية';show=!data.settings.privacy;render();
   statusCloud('تمت المزامنة','ok');
 }
 function configReady(){
@@ -426,6 +426,239 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refre
 setInterval(()=>{if(!document.hidden)void refreshCloud()},30000);
 $('cloudLoginForm').addEventListener('submit',loginCloud);
 $('cloudStatus').addEventListener('click',()=>void refreshCloud(true));
+// Budget V6: posted cash movements are independent of open commitments.
+const dailyKinds=()=>groups['المصروفات'];
+const debtKind=k=>groups['المديونيات'].includes(k);
+const incomeKind=k=>groups['الدخل'].includes(k);
+const dailyKind=k=>dailyKinds().includes(displayCategory(k));
+const dailyTotal=(m,closed=false)=>data.records.filter(r=>r.type==='مصروف'&&dailyKind(r.name)&&r.date.startsWith(m)&&(!closed||r.date<today())).reduce((a,r)=>a+r.n,0);
+const dailyToday=()=>data.records.filter(r=>r.type==='مصروف'&&dailyKind(r.name)&&r.date===today()).reduce((a,r)=>a+r.n,0);
+const openObligations=()=>data.debts.filter(d=>!debtKind(d.kind)&&!incomeKind(d.kind)).reduce((a,d)=>a+d.left,0);
+const eyeButton=()=>data.settings.privacy?iconButton(show?'eye':'eyeoff','toggleMoney()',show?'إخفاء المبالغ':'إظهار المبالغ'):'';
+function togglePrivacy(){data.settings.privacy=!data.settings.privacy;show=!data.settings.privacy;saved();render();draw()}
+function normalizeFinance(t){
+  for(const r of t.records)if(!r.id)r.id=uid();
+  for(const d of t.debts){
+    if(d.id)continue;
+    d.id=uid();d.original=Number.isSafeInteger(d.original)?d.original:d.left;
+    d.legacy=true;
+    // Only link a uniquely identifiable old initial debt; never guess about old repayments.
+    const candidates=t.records.filter(r=>r.type==='دين'&&!r.debtId&&r.name===d.kind&&r.date===d.date&&r.n===d.original);
+    if(candidates.length===1){
+      const r=candidates[0];r.debtId=d.id;r.action='initial';r.flow=d.kind==='ديون لي'?-1:1;d.initialRecord=r.id;
+    }
+  }
+}
+function validBalance(b,c){return [b,c,b+c].every(Number.isSafeInteger)&&b>=0&&c>=0}
+function recordEffect(r){
+  if(!r)return [0,0];
+  const n=r.n,k=r.k==='cash'?'cash':'bank';
+  if(r.type==='تحويل')return r.name==='سحب كاش'?[-n,n]:[n,-n];
+  if(r.type==='رصيد افتتاحي')return r.name==='رصيد نقدي'?[0,n]:[n,0];
+  const sign=r.type==='دخل'?1:r.type==='مصروف'?-1:r.type==='دين'?r.flow:0;
+  if(![1,-1,0].includes(sign))return null;
+  return k==='bank'?[sign*n,0]:[0,sign*n];
+}
+function balanceChange(remove=[],add=[]){
+  let b=data.bank,c=data.cash;
+  for(const [rs,sign] of [[remove,-1],[add,1]])for(const r of rs){
+    const effect=recordEffect(r);if(!effect)return false;b+=sign*effect[0];c+=sign*effect[1];
+  }
+  if(!validBalance(b,c))return false;
+  data.bank=b;data.cash=c;return true;
+}
+function makeRecord(kind,n,k,date,note,type,extra={}){
+  return {id:uid(),name:kind,n,k,date,note,type,...extra};
+}
+function formAmount(n=0){return '<label for="amount">المبلغ بالريال السعودي</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required value="'+(n?(n/100).toFixed(2):'')+'" placeholder="0.00">'}
+function formMethod(k='bank'){return '<label for="method">الحساب</label><select id="method"><option value="bank" '+(k==='bank'?'selected':'')+'>بنكي / شبكة</option><option value="cash" '+(k==='cash'?'selected':'')+'>نقدي / كاش</option></select>'}
+function formDate(d=today(), future=false){return '<label for="date">التاريخ</label><input id="date" type="date" required '+(future?'':'max="'+today()+'"')+' value="'+esc(d)+'">'}
+function formNote(n=''){return '<label for="note">ملاحظات</label><input id="note" maxlength="250" value="'+esc(n)+'">'}
+function subtypeField(v='',category=item){return displayCategory(category)==='الصيانة'?'<label for="subtype">نوع الصيانة</label><select id="subtype">'+maintenanceTypes.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':''}
+function formWrap(content,action,label='حفظ العملية'){return '<form class="amount-form" onsubmit="'+action+'(event)">'+content+'<p class="err" id="err" role="alert"></p><button type="submit" class="primary">'+ico('check')+' '+label+'</button></form>'}
+function formRead(future=false){
+  const n=Math.round(Number($('amount')?.value)*100),date=$('date')?.value,k=$('method')?.value||'bank',note=$('note')?.value.trim()||'';
+  if(!Number.isSafeInteger(n)||n<=0||!Number.isFinite(dayNum(date))||(!future&&date>today())){formError('تحقق من المبلغ والتاريخ.');return null}
+  return {n,date,k,note};
+}
+function formError(t){if($('err'))$('err').textContent=t;else toast(t)}
+let editingRecord=null,editingOb=null,editDocIndex=-1,returnStage='detail';
+function customDialog(title,content){
+ $('inside').innerHTML='<div class="dialog-head">'+iconButton('back','back()','رجوع')+'<h2 id="dialogTitle">'+esc(title)+'</h2>'+eyeButton()+iconButton('close','closeDialog()','إغلاق')+'</div>'+content;
+ if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
+}
+function afterFinance(){saved();render();stage=returnStage;draw()}
+function openLedger(){group='سجل الحركات';item='';stage='ledger';draw()}
+function openRecord(i){let r=data.records[i];if(!r)return;if(r.action==='initial'&&r.debtId){const idx=data.debts.findIndex(d=>d.id===r.debtId);if(idx>=0){openOb(idx);return}}
+ editingRecord=r.id;returnStage=stage;stage='recordEdit';draw()}
+function openOb(i){let d=data.debts[i];if(!d)return;editingOb=d.id;returnStage=stage;stage='obEdit';draw()}
+function settleOb(i,all=false){let d=data.debts[i];if(!d||!d.left)return;editingOb=d.id;returnStage=stage;stage=all?'settleFull':'settlePartial';draw()}
+function currentOb(){return data.debts.find(d=>d.id===editingOb)}
+function currentRecord(){return data.records.find(r=>r.id===editingRecord)}
+const accountLabel=k=>k==='cash'?'نقدي':'بنكي';
+function recordCard(r){
+ const effect=recordEffect(r),label=r.action==='settle'?'دفعة · '+displayCategory(r.name):r.action==='initial'?'إقراض / اقتراض · '+r.name:displayCategory(r.name);
+ return '<div class="entry"><button type="button" class="entry-click" onclick="openRecord('+data.records.indexOf(r)+')"><span><strong>'+esc(r.subtype||label)+'</strong><small>'+dateLabel(r.date)+' · '+accountLabel(r.name==='رصيد نقدي'?'cash':r.k)+(r.note?' · '+esc(r.note):'')+'</small></span><b class="money">'+fmt(r.n)+'</b></button><div class="entry-actions">'+btn('تعديل','openRecord('+data.records.indexOf(r)+')','secondary')+(effect?btn('حذف','askRecordDelete('+data.records.indexOf(r)+')','secondary'):'')+'</div></div>';
+}
+function obCard(d){
+ const idx=data.debts.indexOf(d),paid=d.original-d.left,receive=d.kind==='ديون لي'||incomeKind(d.kind);
+ let linked=data.records.filter(r=>r.debtId===d.id&&r.action==='settle');
+ return '<div class="entry"><button type="button" class="entry-click" onclick="openOb('+idx+')"><span><strong>'+esc(d.name||d.kind)+'</strong><small>'+esc(d.subtype||d.kind)+' · '+dateLabel(d.date)+'</small></span><b class="money">'+fmt(d.left)+'</b></button><div class="line"><span>المبلغ الأصلي</span><b>'+fmt(d.original)+'</b></div><div class="line"><span>'+ (receive?'المستلم':'المسدد')+'</span><b>'+fmt(paid)+'</b></div><span class="status '+(d.left===0?'ok':'soon')+'">'+(d.left===0?(receive?'تم الاستلام':'تم السداد'):paid?'جزئي':receive?'لم يُستلم':'غير مسدد')+'</span><div class="entry-actions">'+(d.left?btn(receive?'تم الاستلام':'تم السداد','settleOb('+idx+',true)','','check')+btn('دفعة جزئية','settleOb('+idx+',false)','secondary'):'')+btn('تعديل','openOb('+idx+')','secondary')+btn('حذف','askObDelete('+idx+')','secondary')+'</div>'+(linked.length?'<details><summary>سجل الدفعات ('+linked.length+')</summary>'+linked.map(recordCard).join('')+'</details>':'')+'</div>';
+}
+function isCategory(){return Boolean(item&&groups[group]?.includes(item)&&!doc()&&group!=='التخطيط')}
+function categoryList(){
+ let ds=data.debts.filter(d=>d.kind===item),rs=data.records.filter(r=>displayCategory(r.name)===item&&!r.debtId);
+ let h='<div class="detail-total"><small>'+ (debtKind(item)?'المتبقي':'المدفوع خلال الشهر')+'</small><div class="money">'+fmt(debtKind(item)?ds.reduce((a,d)=>a+d.left,0):sum(incomeKind(item)?'دخل':'مصروف',item,months(0)))+'</div></div>'+btn(debtKind(item)?'إضافة دين':item==='الصيانة'?'إضافة صيانة':'إضافة مبلغ','newFinancial()','primary','plus');
+ if(ds.length)h+='<h3>الالتزامات والسداد</h3>'+ds.slice().reverse().map(obCard).join('');
+ if(rs.length)h+='<h3>سجل العمليات</h3>'+rs.slice().reverse().map(recordCard).join('');
+ if(!ds.length&&!rs.length)h+='<p class="empty">لا توجد عمليات مسجلة.</p>';
+ return h;
+}
+function newFinancial(){returnStage='detail';stage='financeNew';draw()}
+function newFinancialForm(){
+ const debt=debtKind(item),income=incomeKind(item),usual=dailyKind(item)&&item!=='الصيانة';
+ let mode=debt?'<label for="mode">نوع التسجيل</label><select id="mode"><option value="pending">دين سابق / تسجيل فقط</option><option value="actual">'+(item==='ديون لي'?'إقراض فعلي (خصم من الرصيد)':'اقتراض فعلي (إضافة إلى الرصيد)')+'</option></select>':'<label for="mode">حالة العملية</label><select id="mode"><option value="pending" '+(!usual&&!income?'selected':'')+'>'+ (income?'بانتظار الاستلام':'غير مسدد')+'</option><option value="actual" '+(usual||income?'selected':'')+'>'+ (income?'تم الاستلام':'تم الدفع')+'</option></select>';
+ return formWrap('<label for="title">'+(debt?'اسم الشخص':'الوصف (اختياري)')+'</label><input id="title" maxlength="100" '+(debt?'required':'')+'>'+subtypeField()+formAmount()+mode+formMethod()+formDate(today(),true)+formNote(),'saveFinancial');
+}
+function saveFinancial(e){e.preventDefault();const mode=$('mode').value;
+ const f=formRead(mode==='pending');if(!f)return;
+ const title=$('title').value.trim()||item,subtype=$('subtype')?.value||'',debt=debtKind(item),income=incomeKind(item);
+ if(mode==='pending'||debt){
+   const d={id:uid(),kind:item,name:title,original:f.n,left:f.n,date:f.date,note:f.note,subtype};
+   if(debt&&mode==='actual'){
+     const r=makeRecord(item,f.n,f.k,f.date,title+(f.note?' · '+f.note:''),'دين',{debtId:d.id,action:'initial',flow:item==='ديون لي'?-1:1});
+     if(!balanceChange([],[r]))return formError('الرصيد غير كافٍ في الحساب المحدد.');
+     d.initialRecord=r.id;data.records.push(r);
+   }
+   data.debts.push(d);
+ }else{
+   const r=makeRecord(item,f.n,f.k,f.date,[title===item?'':title,f.note].filter(Boolean).join(' · '),income?'دخل':'مصروف',{subtype});
+   if(!balanceChange([],[r]))return formError('الرصيد غير كافٍ في الحساب المحدد.');
+   data.records.push(r);
+ }
+ afterFinance();
+}
+function obEditForm(d){
+ const r=data.records.find(x=>x.id===d.initialRecord),debt=debtKind(d.kind),known=!d.legacy||r||d.legacyCorrected;
+ let h='<label for="title">الاسم / الوصف</label><input id="title" required maxlength="100" value="'+esc(d.name)+'">'+subtypeField(d.subtype,d.kind)+formAmount(d.original)+formDate(d.date||today(),!r)+formNote(d.note);
+ if(debt&&known)h+='<label for="mode">أثر التسجيل الأصلي</label><select id="mode"><option value="pending" '+(!r?'selected':'')+'>تسجيل فقط (لا حركة رصيد)</option><option value="actual" '+(r?'selected':'')+'>حركة أموال فعلية</option></select>'+formMethod(r?.k||'bank');
+ if(debt&&!known)h+='<p class="note">سجل قديم: تعذّر ربط الحركة الأصلية بشكل مؤكد؛ لن يُعدّل الرصيد الأصلي تلقائيًا. استخدم تصحيح الرصيد إذا لزم.</p>';
+ return formWrap(h,'saveObEdit','حفظ التعديلات');
+}
+function saveObEdit(e){e.preventDefault();const d=currentOb();if(!d)return;const old=data.records.find(r=>r.id===d.initialRecord);const mode=$('mode')?.value;
+ const f=formRead(mode==='pending'||!mode);if(!f)return;
+ const paid=d.original-d.left;if(f.n<paid)return formError('لا يمكن أن يقل المبلغ عن الدفعات المسجلة.');
+ const name=$('title').value.trim(),subtype=$('subtype')?.value||d.subtype||'';
+ if(mode){
+   const next=mode==='actual'?makeRecord(d.kind,f.n,f.k,f.date,name,'دين',{id:old?.id||uid(),debtId:d.id,action:'initial',flow:d.kind==='ديون لي'?-1:1}):null;
+   if(!balanceChange(old?[old]:[],next?[next]:[]))return formError('هذا التعديل يجعل أحد الأرصدة سالبًا.');
+   if(old)data.records.splice(data.records.indexOf(old),1);
+   if(next)data.records.push(next);
+   d.initialRecord=next?.id||null;d.legacyCorrected=true;
+ }
+ Object.assign(d,{name,original:f.n,left:f.n-paid,date:f.date,note:f.note,subtype});
+ afterFinance();
+}
+function settlementForm(d,full){
+ const receive=d.kind==='ديون لي'||incomeKind(d.kind);
+ return formWrap('<p class="note">'+esc(d.name)+' · المتبقي '+fmt(d.left)+'</p>'+formAmount(d.left)+formMethod()+formDate()+formNote(),'saveSettlement',receive?'تأكيد الاستلام':'تأكيد السداد');
+}
+function saveSettlement(e){e.preventDefault();const d=currentOb();if(!d)return;const f=formRead();if(!f)return;if(f.n>d.left||(stage==='settleFull'&&f.n!==d.left))return formError('أدخل المبلغ المتبقي كاملاً، أو استخدم الدفعة الجزئية.');
+ const debt=debtKind(d.kind),income=incomeKind(d.kind),r=makeRecord(d.kind,f.n,f.k,f.date,[d.name,f.note].filter(Boolean).join(' · '),debt?'دين':income?'دخل':'مصروف',{debtId:d.id,action:'settle',subtype:d.subtype||'',...(debt?{flow:d.kind==='ديون لي'?1:-1}:{})});
+ if(!balanceChange([],[r]))return formError('الرصيد غير كافٍ في الحساب المحدد.');
+ data.records.push(r);d.left-=f.n;afterFinance();
+}
+function recordEditForm(r){
+ if(!recordEffect(r))return '<p class="note">حركة دين قديمة لم نستطع تحديد اتجاهها تلقائيًا. لم تُحذف حفاظًا على رصيدك؛ راجع الدين أو استخدم تصحيح الرصيد.</p>';
+ const direct=r.type==='تحويل'||r.type==='رصيد افتتاحي';
+ let h=formAmount(r.n)+(direct?'':formMethod(r.k))+formDate(r.date)+formNote(r.note)+subtypeField(r.subtype,r.name);
+ if(r.type==='مصروف'&&!r.debtId)h+='<label for="convert">حالة الدفع</label><select id="convert"><option value="paid">مدفوع فعليًا</option><option value="pending">غير مسدد – إعادة المبلغ إلى الرصيد وتحويله إلى التزام</option></select>';
+ return formWrap(h,'saveRecordEdit','حفظ التعديلات');
+}
+function saveRecordEdit(e){e.preventDefault();const r=currentRecord();if(!r||!recordEffect(r))return;const f=formRead();if(!f)return;
+ const d=r.debtId?data.debts.find(x=>x.id===r.debtId):null;
+ if(r.action==='settle'&&d&&f.n>d.left+r.n)return formError('المبلغ أكبر من المتبقي.');
+ if($('convert')?.value==='pending'){
+   if(!balanceChange([r],[]))return formError('تعذر تصحيح الرصيد.');
+   data.debts.push({id:uid(),kind:displayCategory(r.name),name:r.note||r.name,date:f.date,original:f.n,left:f.n,note:f.note,subtype:$('subtype')?.value||r.subtype||'',legacySource:r.id});
+   data.records.splice(data.records.indexOf(r),1);afterFinance();return;
+ }
+ const next={...r,...f,k:['تحويل','رصيد افتتاحي'].includes(r.type)?r.k:f.k,subtype:$('subtype')?.value||r.subtype||''};
+ if(!balanceChange([r],[next]))return formError('هذا التعديل يجعل أحد الأرصدة سالبًا.');
+ if(r.action==='settle'&&d)d.left+=r.n-f.n;
+ Object.assign(r,next);afterFinance();
+}
+function askRecordDelete(i){const r=data.records[i];if(!r)return;if(r.action==='initial'&&r.debtId){let j=data.debts.findIndex(d=>d.id===r.debtId);if(j>=0){askObDelete(j);return}}
+ editingRecord=r.id;returnStage=stage;stage='recordDelete';draw()}
+function deleteRecordV6(){const r=currentRecord();if(!r||!recordEffect(r))return;if(!balanceChange([r],[]))return formError('لا يمكن الحذف لأن الرصيد سيصبح سالبًا.');
+ const d=data.debts.find(x=>x.id===r.debtId);if(d&&r.action==='settle')d.left+=r.n;
+ data.records.splice(data.records.indexOf(r),1);afterFinance()}
+function askObDelete(i){const d=data.debts[i];if(!d)return;editingOb=d.id;returnStage=stage;stage='obDelete';draw()}
+function deleteObV6(){
+ const d=currentOb();if(!d)return;const rs=data.records.filter(r=>r.debtId===d.id);
+ if(d.legacy&&!d.initialRecord&&!d.legacyCorrected)return formError('الدين القديم غير مرتبط بحركة مؤكدة؛ صحح الرصيد واحتفظ بالسجل إلى أن تتم مراجعته.');
+ if(d.legacy&&d.original-d.left>rs.filter(r=>r.action==='settle').reduce((a,r)=>a+r.n,0))return formError('للدين دفعات تاريخية غير مرتبطة. لا يمكن إلغاء الرصيد بأمان؛ احتفظ بالسجل وصحح الرصيد عند الحاجة.');
+ if(!balanceChange(rs,[]))return formError('لا يمكن الحذف لأن الرصيد سيصبح سالبًا.');
+ data.records=data.records.filter(r=>r.debtId!==d.id);data.debts.splice(data.debts.indexOf(d),1);afterFinance()
+}
+function confirmAction(msg,action){return '<p style="margin:14px 0">'+esc(msg)+'</p><p id="err" class="err"></p><div class="detail-actions">'+btn('إلغاء','back()','secondary')+btn('تأكيد الحذف',action,'primary delete')+'</div>'}
+function openDocEdit(i){editDocIndex=i;returnStage='detail';stage='documentEdit';draw()}
+function askDocDelete(i){editDocIndex=i;returnStage='detail';stage='documentDelete';draw()}
+function saveDocEdit(e){e.preventDefault();const d=data.docs[editDocIndex];if(!d)return;
+ const name=$('title').value.trim(),date=$('date').value;if(!name||!Number.isFinite(dayNum(date)))return formError('تحقق من الاسم والتاريخ.');
+ Object.assign(d,{note:name,date,details:$('note').value.trim()});afterFinance()
+}
+function deleteDocV6(){const d=data.docs[editDocIndex];if(!d)return;data.docs.splice(editDocIndex,1);afterFinance()}
+function docListV6(){
+ const ds=data.docs.filter(d=>d.name===item),os=data.debts.filter(d=>d.kind===item),rs=data.records.filter(r=>r.name===item&&!r.debtId);
+ let h=btn('إضافة بيانات','add()','primary','plus')+btn('إضافة تكلفة / التزام','newFinancial()','secondary','plus');
+ for(const d of ds.slice().reverse()){const i=data.docs.indexOf(d),[status,cls]=dateStatus(d.date);h+='<div class="entry"><button class="entry-click" type="button" onclick="openDocEdit('+i+')"><strong>'+esc(d.note||d.name)+'</strong><span class="status '+(d.archived?'ok':cls)+'">'+(d.archived?'تم التجديد':status)+'</span></button><div class="line"><span>تاريخ الانتهاء</span><b>'+dateLabel(d.date)+'</b></div>'+(d.details?'<small>'+esc(d.details)+'</small>':'')+(d.attachment?'<div class="line">'+esc(d.attachment.name)+'</div>':'')+'<div class="entry-actions">'+(d.attachment?btn('عرض المرفق','viewAttachment('+i+')','secondary','attach')+btn('تنزيل','downloadAttachment('+i+')','secondary'): '')+(!d.archived?btn('تم التجديد','renewal('+i+')','','check'):'')+btn('تعديل','openDocEdit('+i+')','secondary')+btn('حذف','askDocDelete('+i+')','secondary')+'</div></div>'}
+ if(os.length)h+='<h3>التكاليف والالتزامات</h3>'+os.map(obCard).join('');
+ if(rs.length)h+='<h3>سجل المدفوعات</h3>'+rs.slice().reverse().map(recordCard).join('');
+ return h;
+}
+function reconcileForm(){return formWrap('<p class="note">أدخل الرصيد الفعلي الآن. التصحيح حركة مستقلة لا تُحسب ضمن الدخل أو المصروفات، ولا تحذف السجل.</p><label for="reconcileBank">الرصيد البنكي الفعلي</label><input id="reconcileBank" type="number" min="0" step="0.01" required inputmode="decimal" value="'+(data.bank/100).toFixed(2)+'"><label for="reconcileCash">الرصيد النقدي الفعلي</label><input id="reconcileCash" type="number" min="0" step="0.01" required inputmode="decimal" value="'+(data.cash/100).toFixed(2)+'">','saveReconcile','تأكيد تصحيح الرصيد')}
+function saveReconcile(e){e.preventDefault();const b=Math.round(100*Number($('reconcileBank').value)),c=Math.round(100*Number($('reconcileCash').value));if(!validBalance(b,c))return formError('الرصيد غير صحيح.');
+ for(const [k,n] of [['bank',b-data.bank],['cash',c-data.cash]])if(n)data.records.push(makeRecord('تصحيح الرصيد',Math.abs(n),k,today(),'مطابقة الرصيد الفعلي','تصحيح',{flow:Math.sign(n)}));
+ data.bank=b;data.cash=c;afterFinance();
+}
+// Reconciliation entries are reversible like other actual balance movements.
+const oldEffect=recordEffect;
+recordEffect=function(r){if(r?.type==='تصحيح')return r.k==='cash'?[0,r.flow*r.n]:[r.flow*r.n,0];return oldEffect(r)};
+const oldDrawV6=draw, oldBackV6=back, oldSubmitV6=submitEntry;
+draw=function(){
+ if(stage==='detail'&&isCategory())return customDialog(item,categoryList());
+ if(stage==='detail'&&doc())return customDialog(item,docListV6());
+ if(stage==='ledger')return customDialog('سجل الحركات',btn('تصحيح الرصيد','returnStage=\'ledger\';stage=\'reconcile\';draw()','secondary','wallet')+'<p class="note">راجع العمليات القديمة: يمكن تحويل المخالفة غير المسددة إلى التزام من تعديل العملية، أو تعديل الدين إلى تسجيل فقط.</p>'+data.records.slice().reverse().map(recordCard).join(''));
+ if(stage==='reconcile')return customDialog('تصحيح الرصيد',reconcileForm());
+ if(stage==='financeNew')return customDialog('إضافة '+item,newFinancialForm());
+ if(stage==='obEdit'){const d=currentOb();return customDialog('تعديل الالتزام',d?obEditForm(d):'<p>السجل غير موجود</p>')}
+ if(stage==='settleFull'||stage==='settlePartial'){const d=currentOb();return customDialog(d?.kind==='ديون لي'||incomeKind(d?.kind)?'تسجيل استلام':'تسجيل سداد',d?settlementForm(d,stage==='settleFull'):'<p>السجل غير موجود</p>')}
+ if(stage==='obDelete')return customDialog('حذف الالتزام',confirmAction('سيُحذف الالتزام وتُعكس حركات الرصيد المرتبطة به. لا تستخدم الحذف بدل السداد.','deleteObV6()'));
+ if(stage==='recordEdit'){const r=currentRecord();return customDialog('تعديل العملية',r?recordEditForm(r):'<p>السجل غير موجود</p>')}
+ if(stage==='recordDelete')return customDialog('حذف العملية',confirmAction('سيُحذف السجل ويُعاد احتساب أثره على الرصيد.','deleteRecordV6()'));
+ if(stage==='documentEdit'){const d=data.docs[editDocIndex];return customDialog('تعديل البيانات',d?formWrap('<label for="title">الاسم</label><input id="title" required maxlength="100" value="'+esc(d.note||'')+'">'+formDate(d.date,true)+formNote(d.details),'saveDocEdit','حفظ التعديلات'):'<p>السجل غير موجود</p>')}
+ if(stage==='documentDelete')return customDialog('حذف البيانات',confirmAction('حذف الوثيقة لا يلغي المبالغ المدفوعة؛ يمكن تصحيحها من سجل المدفوعات.','deleteDocV6()'));
+ const result=oldDrawV6();if(group==='التخطيط'&&data.settings.privacy){const head=$('inside').querySelector('.dialog-head');if(head)head.insertAdjacentHTML('beforeend',eyeButton())}return result;
+};
+back=function(){
+ if(['recordEdit','recordDelete','obDelete','obEdit','settleFull','settlePartial','financeNew','documentEdit','documentDelete','reconcile'].includes(stage)){stage=returnStage;draw();return}
+ if(stage==='ledger'){$('modal').close();return}
+ return oldBackV6();
+};
+// Route real movements through the original transfer and renewal handlers.
+submitEntry=function(e){return oldSubmitV6(e)};
+function budgetReport(){
+ const closedRows=dailyKinds().map(n=>[n,data.records.filter(r=>r.type==='مصروف'&&displayCategory(r.name)===n&&r.date.startsWith(reportMonth)&&r.date<today()).reduce((a,r)=>a+r.n,0)]);
+ const total=closedRows.reduce((a,r)=>a+r[1],0),income=sum('دخل',null,reportMonth),unclosed=dailyTotal(reportMonth)-total;
+ const separate=[['الالتزامات الشهرية المسددة',groups['الالتزامات الشهرية'].reduce((a,n)=>a+sum('مصروف',n,reportMonth),0)],['المخالفات المسددة',sum('مصروف','إضافة مخالفة',reportMonth)],['وثائق المركبات المدفوعة',vehicleDocs.reduce((a,n)=>a+sum('مصروف',n,reportMonth),0)],['الإنترنت المدفوع',sum('مصروف','تاريخ انتهاء الاشتراك',reportMonth)]];
+ const debtRows=data.records.filter(r=>r.type==='دين'&&r.date.startsWith(reportMonth)&&[1,-1].includes(r.flow));
+ const debtIn=debtRows.filter(r=>r.flow===1).reduce((a,r)=>a+r.n,0),debtOut=debtRows.filter(r=>r.flow===-1).reduce((a,r)=>a+r.n,0);
+ const line=(name,n)=>'<div class="line"><span>'+esc(name)+'</span><b>'+fmt(n)+'</b></div>';
+ let pos=0,colors=['#164750','#3f7785','#6896a1','#a4bdc4','#52717c','#99aab2'],stops=closedRows.map((r,i)=>{const start=pos;pos+=total?r[1]/total*100:0;return colors[i]+' '+start+'% '+pos+'%'});
+ return '<div class="report-controls noPrint"><input aria-label="شهر التقرير" type="month" value="'+esc(reportMonth)+'" onchange="reportMonth=this.value;render()">'+eyeButton()+btn('PDF','printReport()','','print')+'</div><div id="report"><h1>ميزانيتي</h1><h2>التقرير المالي الشهري</h2><div class="report-meta">'+monthLabel(reportMonth)+'</div>'+line('إجمالي الدخل',income)+line('إجمالي المصروفات الشهرية المعتمدة',total)+(total&&(show||!data.settings.privacy)?'<div class="chart" aria-label="توزيع المصروفات" style="background:conic-gradient('+stops.join(',')+')"></div>':'')+closedRows.map(r=>line(...r)).join('')+line('مصروفات اليوم غير المقفلة',unclosed)+'<h3 class="report-section">مدفوعات أخرى (خارج المصروفات الشهرية)</h3>'+separate.map(r=>line(...r)).join('')+'<h3 class="report-section">حركات الديون المستقلة</h3>'+line('المبالغ الواردة',debtIn)+line('المبالغ الصادرة',debtOut)+line('الديون لي (المتبقي حالياً)',data.debts.filter(d=>d.kind==='ديون لي').reduce((a,d)=>a+d.left,0))+line('الديون عليّ (المتبقي حالياً)',data.debts.filter(d=>d.kind==='ديون عليّ').reduce((a,d)=>a+d.left,0))+line('التزامات غير مسددة حالياً',openObligations())+line('الرصيد المتاح حالياً',data.bank+data.cash)+'<p class="muted">الحساب يتحدث عند الدفع الفعلي. المصروف اليومي يُعتمد بعد منتصف الليل بتوقيت السعودية، ولا يُخصم مرة ثانية. الديون والتحويلات والأرصدة الافتتاحية والمدفوعات الأخرى ليست مصروفات شهرية.</p></div>';
+}
+
 void startCloud();
 
 </script></body></html>
